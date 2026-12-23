@@ -1,21 +1,22 @@
 # CSV Contract Checker
 
-A small, dependency-free Python utility for validating tabular data before analysis or model training.
+If a column changes type or a supposedly unique key appears twice, catch it before the rest of your pipeline runs. This is a small CSV validator driven by a JSON contract.
 
-It checks headers, required values, integer and finite-number fields, ISO calendar dates, unique keys, and malformed rows. Validation errors include line numbers without printing the original values.
-
-## Quick start
-
-Requires Python 3.10+.
-
-```sh
+```bash
 python csv_contract.py example.csv contract.json
-python -m unittest -v
 ```
 
-The included data is synthetic. A valid file produces `"valid": true` and exits with code 0; contract violations return code 1; unreadable inputs or invalid contract syntax return code 2.
+The included file produces:
 
-## Contract format
+```json
+{
+  "rows_checked": 2,
+  "errors": [],
+  "valid": true
+}
+```
+
+## Write a contract
 
 ```json
 {
@@ -29,10 +30,12 @@ The included data is synthetic. A valid file produces `"valid": true` and exits 
 }
 ```
 
-Supported types: `string`, `integer`, `number`, `date`. A field is required unless explicitly set to false. Uniqueness is evaluated after conversion; missing optional values are ignored. Records are streamed; uniqueness tracking and error collection require memory proportional to their sizes.
+Columns accept `string`, `integer`, finite `number` and ISO `date` types. A field is required unless explicitly set to false; the column itself must still be present. Uniqueness is checked after conversion, so integer values "01" and "1" are duplicates. Empty optional fields don't participate in that check.
 
-## Scope
+Reports include source line numbers and field names, not original values. Inconsistent row widths or duplicate headers are also flagged. By default additional columns are allowed; turn them off when the schema must match exactly.
 
-No database, external service, or financial data is required. This is a data-quality check, not a guarantee of semantic correctness.
+Python 3.10+, standard library only. Rows are streamed, though unique values and error lists occupy memory. This validates structure and types, not business meaning. Exit 0 = valid; 1 = contract violation; 2 = unreadable input or invalid contract.
 
-Contributions and bug reports are welcome. See the MIT license.
+Tests: `python -m unittest -v`.
+
+MIT license.
